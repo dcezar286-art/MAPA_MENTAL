@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GESTÃO EM CAMPO — Mapa Mental (Ponte IXC ↔ Operação)</title>
+  <style>
+    :root{
+      --bg0:#050a14;
+      --bg1:#071026;
+      --card:rgba(255,255,255,.06);
+      --card2:rgba(255,255,255,.09);
+      --stroke:rgba(255,255,255,.12);
+      --txt:#eaf0ff;
+      --muted:rgba(234,240,255,.72);
+      --accent:#6aa7ff;
+      --accent2:#79ffd7;
+      --warn:#ffd27a;
+      --ok:#8cff9d;
+      --danger:#ff7aa2;
+      --shadow: 0 18px 55px rgba(0,0,0,.55);
+      --shadow2: 0 10px 30px rgba(0,0,0,.45);
+      --radius:18px;
+      --radius2:24px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--txt);
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(106,167,255,.18), transparent 60%),
+        radial-gradient(900px 500px at 85% 15%, rgba(121,255,215,.10), transparent 55%),
+        radial-gradient(700px 500px at 50% 85%, rgba(255,210,122,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    /* subtle watercolor texture */
+    .texture{
+      position:fixed; inset:0; pointer-events:none; opacity:.10; mix-blend-mode:overlay;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      background-size:420px 420px;
+    }
+    header{
+      position:sticky; top:0; z-index:9;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(5,10,20,.88), rgba(5,10,20,.55));
+      border-bottom:1px solid var(--stroke);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:18px 18px 0}
+    .top{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.3px;
+      font-weight:800;
+    }
+    .sub{
+      margin:.35rem 0 0;
+      color:var(--muted);
+      line-height:1.35;
+      max-width:760px;
+      font-size:13.5px;
+    }
+    .chiprow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      font-size:12px;
+      color:var(--muted);
+    }
+    .dot{width:8px; height:8px; border-radius:50%}
+    .dot.a{background:var(--accent)}
+    .dot.b{background:var(--accent2)}
+    .dot.c{background:var(--warn)}
+    .dot.d{background:var(--ok)}
+    .toolbar{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+    .btn{
+      appearance:none; border:1px solid var(--stroke);
+      background:rgba(255,255,255,.06);
+      color:var(--txt);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:12.5px;
+      box-shadow:0 0 0 rgba(0,0,0,0);
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.18)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{border-color: rgba(106,167,255,.45); background: rgba(106,167,255,.12)}
+    .btn.ghost{background:transparent}
+    main{max-width:1200px; margin:0 auto; padding:18px}
+    .grid{
+      display:grid; gap:14px;
+      grid-template-columns: 1.1fr .8fr 1.1fr;
+      align-items:stretch;
+    }
+    @media (max-width: 1020px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05));
+      border:1px solid var(--stroke);
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow2);
+      overflow:hidden;
+      position:relative;
+    }
+    .card .head{
+      padding:14px 14px 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .kicker{
+      font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:rgba(234,240,255,.65);
+      font-weight:800;
+    }
+    .title{
+      margin-top:4px;
+      font-size:16px; font-weight:850;
+    }
+    .badge{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background:rgba(0,0,0,.18);
+      color:rgba(234,240,255,.78);
+      white-space:nowrap;
+    }
+    .body{padding:12px 14px 14px}
+    .mini{color:var(--muted); font-size:13px; line-height:1.45}
+    details{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.14);
+      border-radius:14px;
+      padding:10px 12px;
+      margin-top:10px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight:800;
+      list-style:none;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    summary::-webkit-details-marker{display:none}
+    summary .sleft{display:flex; align-items:center; gap:10px}
+    .pill{
+      font-size:11px; font-family:var(--mono);
+      padding:4px 8px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      color:rgba(234,240,255,.72);
+      background:rgba(255,255,255,.06);
+      white-space:nowrap;
+    }
+    .list{
+      margin:10px 0 0; padding-left:18px; color:rgba(234,240,255,.82);
+      line-height:1.45;
+      font-size:13px;
+    }
+    .list li{margin:.28rem 0}
+    .em{color:var(--txt); font-weight:800}
+    .note{
+      margin-top:10px;
+      font-size:12.5px;
+      color:rgba(234,240,255,.70);
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.16);
+      background:rgba(0,0,0,.12);
+    }
+    /* bridge diagram */
+    .bridge{
+      padding:0;
+      display:flex; flex-direction:column;
+    }
+    .bridge .canvas{
+      padding:12px 14px 14px;
+    }
+    .bridgebox{
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.12);
+      background:
+        radial-gradient(700px 220px at 20% 30%, rgba(106,167,255,.15), transparent 60%),
+        radial-gradient(700px 220px at 80% 70%, rgba(121,255,215,.11), transparent 60%),
+        rgba(0,0,0,.16);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+      min-height:360px;
+    }
+    .bridgebox svg{width:100%; height:100%; display:block}
+    .node{
+      fill: rgba(255,255,255,.07);
+      stroke: rgba(255,255,255,.14);
+      stroke-width:1.2;
+    }
+    .node2{ fill: rgba(106,167,255,.12); stroke: rgba(106,167,255,.35); }
+    .node3{ fill: rgba(121,255,215,.10); stroke: rgba(121,255,215,.30); }
+    .node4{ fill: rgba(255,210,122,.11); stroke: rgba(255,210,122,.32); }
+    .line{ stroke: rgba(234,240,255,.18); stroke-width:2; fill:none; }
+    .dline{ stroke-dasharray: 5 6; opacity:.9 }
+    .t{
+      font-size:12px;
+      fill: rgba(234,240,255,.92);
+      font-weight:800;
+    }
+    .tm{font-size:11px; fill: rgba(234,240,255,.70); font-weight:700}
+    .smallcap{font-family:var(--mono); font-size:10.5px; fill: rgba(234,240,255,.72)}
+    /* sections */
+    .tabs{
+      margin-top:14px;
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .tab{
+      padding:9px 10px;
+      border-radius:12px;
+      border:1px solid var(--stroke);
+      background:rgba(255,255,255,.05);
+      color:rgba(234,240,255,.86);
+      font-weight:800;
+      font-size:12.5px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab[aria-selected="true"]{
+      border-color: rgba(106,167,255,.50);
+      background: rgba(106,167,255,.14);
+    }
+    .section{display:none; margin-top:14px}
+    .section.active{display:block}
+    .cols2{
+      display:grid; gap:14px;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 900px){ .cols2{grid-template-columns:1fr} }
+    .code{
+      font-family:var(--mono);
+      font-size:11.5px;
+      white-space:pre-wrap;
+      line-height:1.5;
+      color:rgba(234,240,255,.84);
+      background:rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:10px 12px;
+      overflow:auto;
+    }
+    footer{
+      max-width:1200px; margin:0 auto; padding:22px 18px 40px;
+      color:rgba(234,240,255,.60);
+      font-size:12.5px;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+<div class="texture"></div>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>GESTÃO EM CAMPO — Mapa Mental (Ponte IXC ↔ Operação)</h1>
+        <p class="sub">
+          Visão “de cima” do sistema: <span class="em">IXC como fonte oficial</span> + <span class="em">Gestão em Campo como cérebro operacional</span>.
+          Preparado para <span class="em">mock → banco/API</span>, com setores, permissões e evolução (mapa/timeline/relatórios).
+        </p>
+        <div class="chiprow">
+          <span class="chip"><span class="dot a"></span>Fonte Oficial (IXC)</span>
+          <span class="chip"><span class="dot b"></span>Ponte / Adapter</span>
+          <span class="chip"><span class="dot c"></span>Operação (Mapa + Atribuição)</span>
+          <span class="chip"><span class="dot d"></span>Relatórios & Histórico</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnExpand">Expandir tudo</button>
+        <button class="btn" id="btnCollapse">Recolher tudo</button>
+        <button class="btn ghost" id="btnPrint">Salvar em PDF (imprimir)</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Seções">
+      <div class="tab" role="tab" tabindex="0" aria-selected="true" data-target="sec-visao">Visão Geral</div>
+      <div class="tab" role="tab" tabindex="0" aria-selected="false" data-target="sec-fluxo">Fluxo OS (Passo a passo)</div>
+      <div class="tab" role="tab" tabindex="0" aria-selected="false" data-target="sec-setores">Setores (Quem faz o quê)</div>
+      <div class="tab" role="tab" tabindex="0" aria-selected="false" data-target="sec-tec">Arquitetura Técnica</div>
+      <div class="tab" role="tab" tabindex="0" aria-selected="false" data-target="sec-evo">Evolução / Roadmap</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- VISÃO GERAL -->
+  <section class="section active" id="sec-visao">
+    <div class="grid">
+      <!-- IXC -->
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="kicker">Lado esquerdo</div>
+            <div class="title">IXC (Fonte oficial)</div>
+          </div>
+          <span class="badge">DB / API (futuro)</span>
+        </div>
+        <div class="body">
+          <div class="mini">
+            O IXC é o sistema onde <span class="em">cliente</span> e <span class="em">OS</span> nascem.
+            O Gestão em Campo não substitui o IXC: ele organiza a operação e entrega visão em tempo real.
+          </div>
+
+          <details open>
+            <summary>
+              <span class="sleft">📥 Dados que a ponte precisa ler <span class="pill">read</span></span>
+              <span class="pill">puxar/normalizar</span>
+            </summary>
+            <ul class="list">
+              <li><span class="em">OS</span>: id, status, tipo (instalação/reparo), prioridade, data, observações</li>
+              <li><span class="em">Cliente</span>: nome, telefone, endereço, bairro/cidade, coordenadas (ou geocoding)</li>
+              <li><span class="em">Técnicos / usuários</span>: ativos e inativos (para histórico/relatórios)</li>
+              <li><span class="em">Setores e permissões</span>: base para RBAC/ABAC no Gestão em Campo</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary>
+              <span class="sleft">📤 Ações que podem voltar ao IXC <span class="pill">write (controlado)</span></span>
+              <span class="pill">auditável</span>
+            </summary>
+            <ul class="list">
+              <li><span class="em">Baixa/fechamento</span> de OS (preferencialmente no IXC)</li>
+              <li><span class="em">Atribuição</span> (opcional) — se o IXC suportar “responsável/PDA”</li>
+              <li><span class="em">Comentários/registro</span> (opcional) — histórico de campo</li>
+            </ul>
+            <div class="note">
+              Regra recomendada: <b>baixa oficial no IXC</b>. O Gestão em Campo pode marcar “Concluída Operacional” e então solicitar/autorizar a baixa no IXC.
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- PONTE -->
+      <div class="card bridge">
+        <div class="head">
+          <div>
+            <div class="kicker">Centro</div>
+            <div class="title">Ponte IXC ↔ Gestão</div>
+          </div>
+          <span class="badge">Adapter + Mapping</span>
+        </div>
+        <div class="canvas">
+          <div class="bridgebox">
+            <svg viewBox="0 0 520 360" preserveAspectRatio="xMidYMid meet" aria-label="Diagrama Ponte IXC">
+              <!-- connectors -->
+              <path class="line" d="M95 86 C 170 86, 165 120, 215 120" />
+              <path class="line dline" d="M305 120 C 355 120, 350 86, 425 86" />
+              <path class="line" d="M95 176 C 170 176, 160 190, 215 190" />
+              <path class="line dline" d="M305 190 C 360 190, 350 176, 425 176" />
+              <path class="line" d="M95 266 C 170 266, 160 260, 215 260" />
+              <path class="line dline" d="M305 260 C 360 260, 350 266, 425 266" />
+
+              <!-- nodes left (IXC) -->
+              <rect class="node node2" x="30" y="55" rx="16" ry="16" width="130" height="62"/>
+              <text class="t" x="46" y="82">IXC</text>
+              <text class="tm" x="46" y="102">Clientes + OS</text>
+
+              <rect class="node node2" x="30" y="145" rx="16" ry="16" width="130" height="62"/>
+              <text class="t" x="46" y="172">IXC</text>
+              <text class="tm" x="46" y="192">Usuários/Setores</text>
+
+              <rect class="node node2" x="30" y="235" rx="16" ry="16" width="130" height="62"/>
+              <text class="t" x="46" y="262">IXC</text>
+              <text class="tm" x="46" y="282">Histórico</text>
+
+              <!-- center (bridge) -->
+              <rect class="node node3" x="200" y="92" rx="18" ry="18" width="120" height="80"/>
+              <text class="t" x="215" y="120">PONTE</text>
+              <text class="tm" x="215" y="140">Adapter</text>
+              <text class="smallcap" x="215" y="160">mock → db/api</text>
+
+              <rect class="node" x="200" y="182" rx="18" ry="18" width="120" height="80"/>
+              <text class="t" x="215" y="210">MAPPING</text>
+              <text class="tm" x="215" y="230">Normalização</text>
+              <text class="smallcap" x="215" y="250">campos/status</text>
+
+              <!-- right (Gestão) -->
+              <rect class="node node4" x="360" y="55" rx="16" ry="16" width="140" height="62"/>
+              <text class="t" x="374" y="82">GESTÃO</text>
+              <text class="tm" x="374" y="102">Mapa + OS</text>
+
+              <rect class="node node4" x="360" y="145" rx="16" ry="16" width="140" height="62"/>
+              <text class="t" x="374" y="172">GESTÃO</text>
+              <text class="tm" x="374" y="192">Atribuições</text>
+
+              <rect class="node node4" x="360" y="235" rx="16" ry="16" width="140" height="62"/>
+              <text class="t" x="374" y="262">GESTÃO</text>
+              <text class="tm" x="374" y="282">Relatórios</text>
+
+              <!-- bottom legend -->
+              <text class="smallcap" x="30" y="337">Linha cheia: leitura/sync • Linha tracejada: retorno controlado (quando existir)</text>
+            </svg>
+          </div>
+
+          <div class="note">
+            <b>Resumo:</b> a Ponte faz a “travessia” (mock agora, IXC depois), normaliza dados e mantém o Gestão em Campo independente
+            do formato do IXC — sem refatorar tudo.
+          </div>
+        </div>
+      </div>
+
+      <!-- GESTÃO -->
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="kicker">Lado direito</div>
+            <div class="title">Gestão em Campo (cérebro)</div>
+          </div>
+          <span class="badge">Operação + Visão</span>
+        </div>
+        <div class="body">
+          <div class="mini">
+            O sistema organiza a operação do dia: <span class="em">atribui</span>, <span class="em">acompanha</span> e <span class="em">mostra</span> no mapa.
+            Tudo por <span class="em">setor</span> e <span class="em">permissão</span>.
+          </div>
+
+          <details open>
+            <summary><span class="sleft">🗺️ Mapa como centro <span class="pill">operacional</span></span><span class="pill">primeiro foco</span></summary>
+            <ul class="list">
+              <li>Exibir OS abertas do IXC (via Ponte)</li>
+              <li>Atribuir OS para técnicos (via mapa)</li>
+              <li>Status operacional (atribuída/em campo/pausada/concluída)</li>
+              <li>Camadas (abertas, atribuídas, atrasadas, prioridade)</li>
+            </ul>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">🧑‍🔧 Atribuição & execução <span class="pill">core value</span></span><span class="pill">auditável</span></summary>
+            <ul class="list">
+              <li>Atribuição é do Gestão em Campo (não depende do IXC)</li>
+              <li>Histórico por OS e por técnico (para relatório)</li>
+              <li>Opcional futuro: “atribuir no IXC” (PDA/responsável)</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="sleft">📺 Painel da PA (TV) <span class="pill">tempo real</span></span><span class="pill">upgrade</span></summary>
+            <ul class="list">
+              <li>Lista de técnicos e OS do dia (timeline)</li>
+              <li>Contagem de OS do dia (sem bloquear)</li>
+              <li>Visão rápida pra gestor / suporte / operacional</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLUXO -->
+  <section class="section" id="sec-fluxo">
+    <div class="cols2">
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="kicker">Processo</div>
+            <div class="title">Fluxo da OS (do IXC até o campo)</div>
+          </div>
+          <span class="badge">passo a passo</span>
+        </div>
+        <div class="body">
+          <details open>
+            <summary><span class="sleft">1) OS nasce no IXC <span class="pill">atendimento/comercial</span></span><span class="pill">fonte oficial</span></summary>
+            <ul class="list">
+              <li>Cliente cadastrado/atualizado no IXC</li>
+              <li>OS aberta no IXC (instalação/reparo)</li>
+              <li>Endereço e status oficiais ficam no IXC</li>
+            </ul>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">2) Ponte sincroniza (mock → real) <span class="pill">adapter</span></span><span class="pill">normalizar</span></summary>
+            <ul class="list">
+              <li>Lê OS/clientes/usuários</li>
+              <li>Normaliza campos e status</li>
+              <li>Entrega formato único para o Gestão em Campo</li>
+            </ul>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">3) Gestão em Campo organiza no mapa <span class="pill">operacional</span></span><span class="pill">mapa</span></summary>
+            <ul class="list">
+              <li>OS aparecem como pins (camadas/cores)</li>
+              <li>Filtros por tipo/prioridade/setor</li>
+              <li>Operacional decide com visão geográfica</li>
+            </ul>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">4) Atribuição para técnico <span class="pill">core</span></span><span class="pill">seu banco</span></summary>
+            <ul class="list">
+              <li>Cria registro de atribuição (os_id_externo + tecnico_id)</li>
+              <li>Define status operacional (atribuída)</li>
+              <li>Opcional: também registrar no IXC (se suportar)</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="sleft">5) Execução / atualização de status <span class="pill">campo</span></span><span class="pill">rastreável</span></summary>
+            <ul class="list">
+              <li>Técnico atualiza status operacional (em campo/pausada)</li>
+              <li>Registra motivo, horário, observação (futuro)</li>
+              <li>Gera histórico para relatórios</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="sleft">6) Conclusão e baixa oficial <span class="pill">controle</span></span><span class="pill">IXC</span></summary>
+            <ul class="list">
+              <li>Gestão em Campo marca “Concluída Operacional”</li>
+              <li>Baixa oficial feita no IXC (recomendado)</li>
+              <li>Ponte detecta/atualiza status oficial no sistema</li>
+            </ul>
+            <div class="note">
+              Se quiser “dar baixa pelo sistema”, faz via Ponte com escrita controlada + log (quem/quando).
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="kicker">Contrato</div>
+            <div class="title">O que precisa existir para testar sem IXC</div>
+          </div>
+          <span class="badge">mock inteligente</span>
+        </div>
+        <div class="body">
+          <div class="mini">
+            Mesmo sem API/token, dá pra testar tudo simulando a fonte. O segredo é ter um <span class="em">contrato fixo</span> (OS externa)
+            e trocar só o provider.
+          </div>
+          <details open>
+            <summary><span class="sleft">Provider de OS <span class="pill">pluggable</span></span><span class="pill">ENV</span></summary>
+            <div class="code">IXC_MODE=mock | db | api
+
+# mock (agora)
+MockOSProvider → retorna OS realistas
+
+# db (futuro)
+IXCDatabaseProvider → consulta tabelas/views
+
+# api (futuro)
+IXCApiProvider → chama endpoints oficiais</div>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">Dados mínimos do mock <span class="pill">suficiente</span></span><span class="pill">mapa</span></summary>
+            <ul class="list">
+              <li>id_externo, cliente, endereço, lat/lng</li>
+              <li>tipo, prioridade, status_ixc</li>
+              <li>lista de técnicos</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="sleft">O que NÃO precisa agora <span class="pill">evitar refator</span></span><span class="pill">depois</span></summary>
+            <ul class="list">
+              <li>Replicar telas do IXC</li>
+              <li>Implementar faturamento/financeiro do IXC</li>
+              <li>Alarme de limite de OS (apenas visual por enquanto)</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETORES -->
+  <section class="section" id="sec-setores">
+    <div class="card">
+      <div class="head">
+        <div>
+          <div class="kicker">Organização</div>
+          <div class="title">Setores → Processos → O que cada um faz</div>
+        </div>
+        <span class="badge">RBAC/ABAC</span>
+      </div>
+      <div class="body">
+        <div class="mini">
+          Cada usuário pertence a um <span class="em">setor</span> e tem um <span class="em">papel</span>. O sistema mostra só o que ele pode operar.
+          A ponte pode ler permissões do IXC e mapear para permissões internas.
+        </div>
+
+        <details open>
+          <summary><span class="sleft">🧑‍💼 Atendimento <span class="pill">abre OS no IXC</span></span><span class="pill">origem</span></summary>
+          <ul class="list">
+            <li>Abre OS no IXC e atualiza dados do cliente</li>
+            <li>No Gestão em Campo: consulta status e acompanha andamento</li>
+            <li>Não atribui técnico (a não ser que você libere)</li>
+          </ul>
+        </details>
+
+        <details open>
+          <summary><span class="sleft">🚚 Operacional <span class="pill">atribui via mapa</span></span><span class="pill">centro</span></summary>
+          <ul class="list">
+            <li>Filtra OS no mapa (tipo/prioridade/bairro)</li>
+            <li>Atribui OS para técnicos</li>
+            <li>Monitora execução e pendências do dia</li>
+          </ul>
+        </details>
+
+        <details open>
+          <summary><span class="sleft">🛠 Suporte <span class="pill">rede/ONT</span></span><span class="pill">técnico</span></summary>
+          <ul class="list">
+            <li>Consulta dados técnicos do cliente (ONT/autenticação/diagnóstico)</li>
+            <li>Apoia operacional e técnicos com validações</li>
+            <li>Não mexe em financeiro/baixa oficial (por padrão)</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><span class="sleft">💰 Financeiro / 🧾 Contabilidade <span class="pill">relatórios</span></span><span class="pill">histórico</span></summary>
+          <ul class="list">
+            <li>Relatórios por período, histórico de OS, produtividade</li>
+            <li>Exportações (CSV/PDF) (futuro)</li>
+            <li>Sem acesso operacional ao mapa (se você quiser manter enxuto)</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><span class="sleft">📈 Comercial <span class="pill">visão</span></span><span class="pill">upgrade</span></summary>
+          <ul class="list">
+            <li>Visão de filas e prazos (SLA futuro)</li>
+            <li>Acompanha instalação e status (sem operar)</li>
+          </ul>
+        </details>
+
+        <details open>
+          <summary><span class="sleft">👔 Gestão / 🛡 Admin <span class="pill">tudo</span></span><span class="pill">controle</span></summary>
+          <ul class="list">
+            <li>Visão total (painel da PA / TV)</li>
+            <li>Autoriza baixa oficial (quando aplicável)</li>
+            <li>Gerencia usuários, setores e permissões</li>
+            <li>Configura integrações (mock → IXC)</li>
+          </ul>
+        </details>
+
+        <div class="note">
+          Dica prática: comece com <b>permissões mínimas</b> (visualizar OS, atribuir, ver painel, ver relatórios) e expanda conforme o uso.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARQUITETURA TÉCNICA -->
+  <section class="section" id="sec-tec">
+    <div class="cols2">
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="kicker">Backend</div>
+            <div class="title">Camadas (sem reescrever o MVP)</div>
+          </div>
+          <span class="badge">FastAPI</span>
+        </div>
+        <div class="body">
+          <details open>
+            <summary><span class="sleft">Estrutura alvo <span class="pill">incremental</span></span><span class="pill">sem quebrar</span></summary>
+            <div class="code">app/
+  core/
+    config.py           # dev/prod + flags (IXC_MODE)
+    logging.py          # logs para Windows Server
+    permissions.py      # RBAC
+  integracoes/
+    os/
+      provider.py       # interface
+      mock_provider.py  # agora
+      ixc_db.py         # futuro
+      ixc_api.py        # futuro
+  domain/
+    os/models.py        # OrdemServicoExterna (modelo interno)
+    atribuicoes/*       # tabela/serviço do seu sistema
+  api/v1/
+    os/routes.py
+    atribuicoes/routes.py
+    auth/routes.py</div>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">Pontos que ficam no SEU banco <span class="pill">histórico</span></span><span class="pill">relatório</span></summary>
+            <ul class="list">
+              <li>Atribuições e status operacional</li>
+              <li>Histórico de execução</li>
+              <li>Snapshots para relatórios (usuário ativo/inativo)</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="sleft">Pontos que ficam no IXC <span class="pill">oficial</span></span><span class="pill">fonte</span></summary>
+            <ul class="list">
+              <li>Cliente e OS oficiais</li>
+              <li>Status oficial e baixa</li>
+              <li>Regras financeiras</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <div class="kicker">Produção</div>
+            <div class="title">Windows Server (deploy)</div>
+          </div>
+          <span class="badge">dev/prod</span>
+        </div>
+        <div class="body">
+          <details open>
+            <summary><span class="sleft">Separação de ambientes <span class="pill">.env</span></span><span class="pill">safe</span></summary>
+            <div class="code"># backend
+.env.dev   (IXC_MODE=mock, LOG_LEVEL=debug)
+.env.prod  (IXC_MODE=db/api, LOG_LEVEL=warning)
+
+# frontend
+.env.development (VITE_API_URL=http://localhost:8000)
+.env.production  (VITE_API_URL=https://seu-dominio/api)</div>
+          </details>
+
+          <details open>
+            <summary><span class="sleft">Execução estável <span class="pill">serviço</span></span><span class="pill">Windows</span></summary>
+            <ul class="list">
+              <li>FastAPI rodando como serviço (NSSM/Windows Service)</li>
+              <li>Reverse proxy (IIS/Nginx) servindo o React e roteando /api</li>
+              <li>Logs em arquivo (rotação)</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="sleft">Escala (8k clientes) <span class="pill">suporta</span></span><span class="pill">boa prática</span></summary>
+            <ul class="list">
+              <li>Paginação e filtros nos endpoints</li>
+              <li>Índices no banco (os_id_externo, tecnico_id, data)</li>
+              <li>Relatórios no seu banco histórico (não no IXC direto)</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVOLUÇÃO -->
+  <section class="section" id="sec-evo">
+    <div class="card">
+      <div class="head">
+        <div>
+          <div class="kicker">Roadmap</div>
+          <div class="title">Como progride sem refatorar</div>
+        </div>
+        <span class="badge">mock → produção</span>
+      </div>
+      <div class="body">
+        <details open>
+          <summary><span class="sleft">Fase 1 — Travessia (mock) <span class="pill">agora</span></span><span class="pill">não quebra</span></summary>
+          <ul class="list">
+            <li>Criar OrdemServicoExterna + provider</li>
+            <li>Mock com dados realistas</li>
+            <li>Mapa consumindo /os/abertas</li>
+            <li>Atribuições no seu banco</li>
+          </ul>
+        </details>
+
+        <details open>
+          <summary><span class="sleft">Fase 2 — Setores e permissão <span class="pill">RBAC</span></span><span class="pill">segurança</span></summary>
+          <ul class="list">
+            <li>JWT com setor/roles</li>
+            <li>Permissões mínimas por setor</li>
+            <li>Frontend escondendo recursos + backend bloqueando</li>
+          </ul>
+        </details>
+
+        <details open>
+          <summary><span class="sleft">Fase 3 — Painel/TV + contagem do dia <span class="pill">visão</span></span><span class="pill">produtividade</span></summary>
+          <ul class="list">
+            <li>Endpoint /painel/dia (agrupado por técnico)</li>
+            <li>Tela timeline na TV da PA</li>
+            <li>Cards com total do dia (sem impor limite)</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><span class="sleft">Fase 4 — IXC real (DB/API) <span class="pill">plug</span></span><span class="pill">troca provider</span></summary>
+          <ul class="list">
+            <li>Mapear tabelas/campos (DB) ou endpoints (API)</li>
+            <li>Implementar IXCDatabaseProvider ou IXCApiProvider</li>
+            <li>Manter mesmo contrato (OrdemServicoExterna)</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><span class="sleft">Fase 5 — Escrita controlada no IXC <span class="pill">write</span></span><span class="pill">auditável</span></summary>
+          <ul class="list">
+            <li>Marcar “Concluída Operacional” no Gestão em Campo</li>
+            <li>Baixa oficial no IXC (padrão) ou via Ponte (opcional)</li>
+            <li>Log de auditoria (quem/quando)</li>
+          </ul>
+        </details>
+
+        <div class="note">
+          Se você subir esse HTML no GitHub, vira documentação viva do projeto — e dá pra mandar pra gestor/supervisor e alinhar visão com a empresa.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <b>Dica:</b> para virar PDF bonitão, clique em <b>Salvar em PDF (imprimir)</b> e escolha “Salvar como PDF”.
+    <span style="opacity:.8">No GitHub, é só subir este arquivo como <code>docs/mapa-mental.html</code>.</span>
+  </div>
+</footer>
+
+<script>
+  // tabs
+  const tabs = [...document.querySelectorAll('.tab')];
+  const sections = [...document.querySelectorAll('.section')];
+  function activate(targetId){
+    tabs.forEach(t=>t.setAttribute('aria-selected', t.dataset.target===targetId ? 'true' : 'false'));
+    sections.forEach(s=>s.classList.toggle('active', s.id===targetId));
+    // keep header visible
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  tabs.forEach(t=>{
+    t.addEventListener('click', ()=>activate(t.dataset.target));
+    t.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); activate(t.dataset.target); }
+    });
+  });
+
+  // expand/collapse all details (current section only)
+  function detailsInActive(){
+    const active = document.querySelector('.section.active');
+    return active ? [...active.querySelectorAll('details')] : [];
+  }
+  document.getElementById('btnExpand').addEventListener('click', ()=>{
+    detailsInActive().forEach(d=>d.open=true);
+  });
+  document.getElementById('btnCollapse').addEventListener('click', ()=>{
+    detailsInActive().forEach(d=>d.open=false);
+  });
+
+  // print
+  document.getElementById('btnPrint').addEventListener('click', ()=>{
+    window.print();
+  });
+</script>
+</body>
+</html>
